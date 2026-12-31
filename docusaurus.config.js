@@ -3,8 +3,7 @@ const { themes: prismThemes } = require("prism-react-renderer");
 const {
   createLocaleSitemapItems,
 } = require("./src/plugins/locale-sitemap-index");
-const lightCodeTheme = prismThemes.github;
-const darkCodeTheme = prismThemes.dracula;
+const editUrl = "https://github.com/thusns/thu-wiki/tree/main/";
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -24,80 +23,7 @@ const config = {
   organizationName: "thusns",
   projectName: "thu-wiki",
 
-  i18n: {
-    defaultLocale: "zh-Hans",
-    locales: [
-      "zh-Hans",
-      "en",
-      "zh-Hant",
-      "ja",
-      "ar",
-      "ru",
-      "fr",
-      "es",
-      "de",
-      "pt",
-      "ko",
-    ],
-    path: "i18n",
-    localeConfigs: {
-      "zh-Hans": {
-        label: "简体中文",
-        direction: "ltr",
-        htmlLang: "zh-Hans",
-      },
-      en: {
-        label: "English",
-        direction: "ltr",
-        htmlLang: "en",
-      },
-      "zh-Hant": {
-        label: "繁體中文",
-        direction: "ltr",
-        htmlLang: "zh-Hant",
-      },
-      ja: {
-        label: "日本語",
-        direction: "ltr",
-        htmlLang: "ja",
-      },
-      ar: {
-        label: "العربية",
-        direction: "rtl",
-        htmlLang: "ar",
-      },
-      ru: {
-        label: "Русский",
-        direction: "ltr",
-        htmlLang: "ru",
-      },
-      fr: {
-        label: "Français",
-        direction: "ltr",
-        htmlLang: "fr",
-      },
-      es: {
-        label: "Español",
-        direction: "ltr",
-        htmlLang: "es",
-      },
-      de: {
-        label: "Deutsch",
-        direction: "ltr",
-        htmlLang: "de",
-      },
-      pt: {
-        label: "Português",
-        direction: "ltr",
-        htmlLang: "pt",
-      },
-      ko: {
-        label: "한국어",
-        direction: "ltr",
-        htmlLang: "ko",
-      },
-    },
-  },
+  i18n: require("./config/i18n"),
   presets: [
     [
       "classic",
@@ -105,23 +31,11 @@ const config = {
       ({
         docs: {
           sidebarPath: require.resolve("./sidebars.js"),
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl: "https://github.com/thusns/thu-wiki/tree/main/",
+          editUrl,
         },
         blog: {
-          // disabled showReadingTime, because it's not supoorted by official preset-classic
-          // showReadingTime: true,
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl: "https://github.com/thusns/thu-wiki/tree/main/",
+          editUrl,
         },
-        // not duplicate
-        // docs: {
-        //     sidebarPath: require.resolve("./sidebars.js"),
-        //     editUrl:
-        //         "https://github.com/thusns/thu-wiki/tree/main/thu-services",
-        // },
         theme: {
           customCss: require.resolve("./src/css/custom.css"),
         },
@@ -141,7 +55,6 @@ const config = {
     ({
       navbar: {
         hideOnScroll: true,
-        // Right
         title: "THU Wiki",
         logo: {
           alt: "THU Wiki Logo",
@@ -149,7 +62,6 @@ const config = {
         },
         items: [
           {
-            // main documentation
             type: "doc",
             docId: "intro",
             position: "left",
@@ -165,15 +77,7 @@ const config = {
             label: "Ask AI",
             position: "left",
           },
-          // {
-          //     // THU Services
-          //     type: "doc",
-          //     docId: "welcome",
-          //     position: "left",
-          //     label: "THU Services",
-          // },
 
-          // Right
           {
             type: "localeDropdown",
             position: "right",
@@ -224,7 +128,6 @@ const config = {
         ],
         copyright: `Copyright © ${new Date().getFullYear()} THU Wiki. Built with Docusaurus.`,
       },
-      // Comment Support START
       giscus: {
         repo: "thusns/thuwiki-giscus",
         repoId: "R_kgDOKan1Cg",
@@ -233,35 +136,22 @@ const config = {
         theme: "light",
         darkTheme: "dark",
       },
-      // Comment Support END
       prism: {
-        theme: lightCodeTheme,
-        darkTheme: darkCodeTheme,
+        theme: prismThemes.github,
+        darkTheme: prismThemes.dracula,
       },
       algolia: {
-        // The application ID provided by Algolia
         appId: "6EWYEL4M0G",
-
-        // Public API key: it is safe to commit it
         apiKey: "bb452535c88de607c2cffc81a3ad6ed5",
-
         indexName: "thu",
-        // Send search events to Algolia to improve search quality.
         insights: true,
-
-        // Optional: see doc section below
         contextualSearch: true,
 
-        // Optional: Specify domains where the navigation should occur through window.location instead on history.push. Useful when our Algolia config crawls multiple documentation sites and we want to navigate with window.location.href to them.
-        externalUrlRegex: "external\\.com|domain\\.com",
-
-        // Optional: Algolia search parameters
-        searchParameters: {},
-
-        // Optional: path for search page that enabled by default (`false` to disable it)
+        maxResultsPerGroup: 3,
+        searchParameters: {
+          hitsPerPage: 16,
+        },
         searchPagePath: "search",
-
-        //... other
       },
     }),
   plugins: [
@@ -269,7 +159,7 @@ const config = {
     [
       "@docusaurus/plugin-pwa",
       {
-        debug: true,
+        debug: false,
         offlineModeActivationStrategies: [
           "appInstalled",
           "standalone",

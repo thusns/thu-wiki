@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -28,7 +28,7 @@ function HomepageHeader() {
                         清华大学学生百科全书 | 你的校园生活指南
                     </Translate>
                 </p>
-                <p style={{ fontSize: '1.1rem', marginTop: '1rem', marginBottom: '2rem' }}>
+                <p className={styles.description}>
                     <Translate
                         id="homepage.description"
                         description="The homepage description paragraph">

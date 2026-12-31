@@ -1,43 +1,43 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs/promises");
+const path = require("node:path");
 
 /**
- * DocSearch seeds from `/sitemap.xml` only. Docusaurus writes that file for the
- * default locale, so a crawl never sees `/en`, `/ja`, and the other locales.
- * Duplicate each default-locale URL under every other locale prefix.
- *
- * @param {import('@docusaurus/plugin-sitemap').CreateSitemapItemsParams & {
- *   defaultCreateSitemapItems: import('@docusaurus/plugin-sitemap').CreateSitemapItemsFn
- * }} params
+ * DocSearch only reads /sitemap.xml. Expand the default build once and leave
+ * Docusaurus's individual localized sitemaps untouched.
+ * @type {NonNullable<import('@docusaurus/plugin-sitemap').Options['createSitemapItems']>}
  */
-async function createLocaleSitemapItems(params) {
-  const { defaultCreateSitemapItems, ...rest } = params;
-  const items = await defaultCreateSitemapItems(rest);
+async function createLocaleSitemapItems({ defaultCreateSitemapItems, ...params }) {
+  const items = await defaultCreateSitemapItems(params);
   const { defaultLocale, locales } = params.siteConfig.i18n;
   const current = process.env.DOCUSAURUS_CURRENT_LOCALE;
   if (current && current !== defaultLocale) {
     return items;
   }
 
-  const origin = params.siteConfig.url.replace(/\/$/, "");
-  const extras = [];
+  const origin = new URL(params.siteConfig.url).origin;
+  const prefixes = new Set(locales.filter((locale) => locale !== defaultLocale));
+  const unique = new Map();
   for (const item of items) {
-    const pathname = item.url.startsWith(origin)
-      ? item.url.slice(origin.length) || "/"
-      : new URL(item.url).pathname;
-    const suffix = pathname.startsWith("/") ? pathname : `/${pathname}`;
-    for (const locale of locales) {
-      if (locale === defaultLocale) {
-        continue;
-      }
-      const url =
-        suffix === "/"
-          ? `${origin}/${locale}/`
-          : `${origin}/${locale}${suffix}`;
-      extras.push({ ...item, url });
+    const url = new URL(item.url, origin);
+    if (url.origin === origin) {
+      unique.set(url.href, item);
     }
   }
-  return items.concat(extras);
+
+  const result = [...unique.values()];
+  for (const [url, item] of unique) {
+    const suffix = url.slice(origin.length);
+    if (prefixes.has(suffix.split("/", 2)[1])) {
+      continue;
+    }
+    for (const locale of prefixes) {
+      const localized = `${origin}/${locale}${suffix}`;
+      if (!unique.has(localized)) {
+        result.push({ ...item, url: localized });
+      }
+    }
+  }
+  return result;
 }
 
 /** Writes a sitemap index covering every Docusaurus locale after the default-locale build. */
@@ -66,10 +66,9 @@ function localeSitemapIndexPlugin(context) {
 ${entries}
 </sitemapindex>
 `;
-      fs.writeFileSync(path.join(outDir, "sitemap-index.xml"), xml);
+      await fs.writeFile(path.join(outDir, "sitemap-index.xml"), xml);
     },
   };
 }
 
-module.exports = localeSitemapIndexPlugin;
-module.exports.createLocaleSitemapItems = createLocaleSitemapItems;
+module.exports = Object.assign(localeSitemapIndexPlugin, { createLocaleSitemapItems });

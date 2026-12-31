@@ -1,5 +1,4 @@
-import React from 'react';
-import clsx from 'clsx';
+import type React from 'react';
 import styles from './styles.module.css';
 import Translate, {translate} from '@docusaurus/Translate';
 
@@ -9,9 +8,7 @@ type FeatureItem = {
     description: React.JSX.Element;
 };
 
-
-
-const FeatureList: FeatureItem[] = [
+const features: FeatureItem[] = [
     {
         title: translate({
             id: 'homepage.features.comprehensive.title',
@@ -64,7 +61,7 @@ const FeatureList: FeatureItem[] = [
 
 function Feature({ title, Svg, description }: FeatureItem) {
     return (
-        <div className={clsx('col col--4')}>
+        <div className="col col--4">
             <div className="text--center">
                 <Svg className={styles.featureSvg} role="img" />
             </div>
@@ -81,8 +78,8 @@ export default function HomepageFeatures() {
         <section className={styles.features}>
             <div className="container">
                 <div className="row">
-                    {FeatureList.map((props, idx) => (
-                        <Feature key={idx} {...props} />
+                    {features.map((feature) => (
+                        <Feature key={feature.title} {...feature} />
                     ))}
                 </div>
             </div>
