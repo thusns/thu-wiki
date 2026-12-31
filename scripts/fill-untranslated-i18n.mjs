@@ -1,3 +1,4 @@
+import { LOCALE_MAP, validateLocales } from "./locales.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -14,19 +15,6 @@ const GOOGLE_TIMEOUT_SECONDS = "15";
 const LIBRE_TIMEOUT_SECONDS = "30";
 const PLACEHOLDER_PREFIX = "@@";
 const BATCH_SPLIT = "\n__THU_WIKI_BATCH_SPLIT__\n";
-
-const LOCALE_MAP = {
-  en: "en",
-  "zh-Hant": "zh-TW",
-  ja: "ja",
-  ar: "ar",
-  ru: "ru",
-  fr: "fr",
-  es: "es",
-  de: "de",
-  pt: "pt",
-  ko: "ko",
-};
 
 const IMAGE_ONLY_DOCS = [
   path.join("社团", "学生社团", "体育类社团.md"),
@@ -636,16 +624,13 @@ async function syncSidebarLabels(cache, locale) {
 
 async function main() {
   const cache = loadCache();
-  const requestedLocales = process.argv.slice(2);
+  const requestedLocales = validateLocales(process.argv.slice(2));
   const locales =
     requestedLocales.length > 0
       ? requestedLocales
       : Object.keys(LOCALE_MAP);
 
   for (const locale of locales) {
-    if (!LOCALE_MAP[locale]) {
-      throw new Error(`Unsupported locale: ${locale}`);
-    }
     await syncImageOnlyDocs(cache, locale);
     await syncFullDocTranslations(cache, locale);
     if (SIDEBAR_LOCALES.includes(locale)) {

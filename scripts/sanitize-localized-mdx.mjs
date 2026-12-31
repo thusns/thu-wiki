@@ -1,3 +1,4 @@
+import { translationLocales as LOCALES } from "./locales.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -6,7 +7,6 @@ const I18N_DIR = path.join(ROOT, "i18n");
 const DOCS_PLUGIN_DIR = path.join("docusaurus-plugin-content-docs", "current");
 const SOURCE_THUSERVICES_DIR = path.join(ROOT, "docs", "thuservices");
 
-const LOCALES = ["en", "zh-Hant", "ja", "ar", "ru", "fr", "es", "de", "pt", "ko"];
 
 function walk(dir, predicate) {
   const out = [];

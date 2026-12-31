@@ -1,3 +1,4 @@
+import { LOCALE_MAP, validateLocales } from "./locales.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -9,19 +10,6 @@ const DOCS_PLUGIN_NAME = "docusaurus-plugin-content-docs";
 const DOCS_PLUGIN_ID = "current";
 const GOOGLE_API_URL = "https://translate.googleapis.com/translate_a/single";
 const LIBRE_API_URL = "https://translate.cutie.dating/translate";
-
-const LOCALE_MAP = {
-  en: "en",
-  "zh-Hant": "zh-TW",
-  ja: "ja",
-  ar: "ar",
-  ru: "ru",
-  fr: "fr",
-  es: "es",
-  de: "de",
-  pt: "pt",
-  ko: "ko",
-};
 
 function walk(dir) {
   let out = [];
@@ -373,7 +361,7 @@ async function run(locale, sourceMap, sourceEntries) {
   console.error(`${locale}: normalized localized docs`);
 }
 
-const locales = process.argv.slice(2);
+const locales = validateLocales(process.argv.slice(2));
 if (locales.length === 0) {
   console.error("Usage: node scripts/fix-localized-doc-ids.mjs <locale> [locale...]");
   process.exit(1);

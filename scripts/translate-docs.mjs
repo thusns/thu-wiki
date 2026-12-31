@@ -1,3 +1,4 @@
+import { LOCALE_MAP, validateLocales } from "./locales.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -16,19 +17,6 @@ const GOOGLE_API_URL = "https://translate.googleapis.com/translate_a/single";
 const LIBRE_API_URL = "https://translate.cutie.dating/translate";
 const GOOGLE_TIMEOUT_SECONDS = "15";
 const LIBRE_TIMEOUT_SECONDS = "30";
-
-const LOCALE_MAP = {
-  en: "en",
-  "zh-Hant": "zh-TW",
-  ja: "ja",
-  ar: "ar",
-  ru: "ru",
-  fr: "fr",
-  es: "es",
-  de: "de",
-  pt: "pt",
-  ko: "ko",
-};
 
 const KEEP_SEGMENTS = new Set(["thuservices", "file", "image", "cal", "README"]);
 const FM_TRANSLATABLE_KEYS = new Set(["title", "description"]);
@@ -576,7 +564,7 @@ async function generateLocale(locale) {
   console.error(`${locale}: completed`);
 }
 
-const locales = process.argv.slice(2);
+const locales = validateLocales(process.argv.slice(2));
 if (locales.length === 0) {
   console.error("Usage: node scripts/translate-docs.mjs <locale> [locale...]");
   process.exit(1);
